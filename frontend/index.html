@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Churn Radar — Customer Churn Prediction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="noise-overlay" aria-hidden="true"></div>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26">
+          <circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 5"/>
+          <circle cx="16" cy="16" r="4" fill="currentColor"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <span class="brand-name">Churn Radar</span>
+        <span class="brand-sub">Retention risk scoring</span>
+      </div>
+    </div>
+    <div class="header-status" id="apiStatus">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusLabel">Model idle</span>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- FORM PANEL -->
+  <section class="panel form-panel" aria-labelledby="formHeading">
+    <div class="panel-head">
+      <h1 id="formHeading">Customer profile</h1>
+      <p class="panel-sub">Enter account details to score this customer's likelihood of churning.</p>
+    </div>
+
+    <form id="churnForm" novalidate>
+
+      <fieldset class="field-group">
+        <legend><span class="legend-index">01</span> Tenure &amp; billing</legend>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="tenure">Tenure (months)</label>
+            <input type="number" id="tenure" name="tenure" min="0" max="100" step="1" placeholder="e.g. 12" required>
+          </div>
+          <div class="field">
+            <label for="monthlyCharges">Monthly charges ($)</label>
+            <input type="number" id="monthlyCharges" name="monthlyCharges" min="0" step="0.01" placeholder="e.g. 70.35" required>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="totalCharges">Total charges ($)</label>
+            <input type="number" id="totalCharges" name="totalCharges" min="0" step="0.01" placeholder="e.g. 845.20" required>
+          </div>
+          <div class="field">
+            <label for="contract">Contract type</label>
+            <select id="contract" name="contract" required>
+              <option value="" disabled selected>Select contract</option>
+              <option value="Month-to-month">Month-to-month</option>
+              <option value="One year">One year</option>
+              <option value="Two year">Two year</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="paymentMethod">Payment method</label>
+            <select id="paymentMethod" name="paymentMethod" required>
+              <option value="" disabled selected>Select method</option>
+              <option value="Electronic check">Electronic check</option>
+              <option value="Mailed check">Mailed check</option>
+              <option value="Bank transfer">Bank transfer (automatic)</option>
+              <option value="Credit card">Credit card (automatic)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="paperlessBilling">Paperless billing</label>
+            <select id="paperlessBilling" name="paperlessBilling" required>
+              <option value="" disabled selected>Select option</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend><span class="legend-index">02</span> Services</legend>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="internetService">Internet service</label>
+            <select id="internetService" name="internetService" required>
+              <option value="" disabled selected>Select service</option>
+              <option value="DSL">DSL</option>
+              <option value="Fiber optic">Fiber optic</option>
+              <option value="No">None</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="techSupport">Tech support</label>
+            <select id="techSupport" name="techSupport" required>
+              <option value="" disabled selected>Select option</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No internet service">No internet service</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="onlineSecurity">Online security</label>
+            <select id="onlineSecurity" name="onlineSecurity" required>
+              <option value="" disabled selected>Select option</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No internet service">No internet service</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="multipleLines">Multiple lines</label>
+            <select id="multipleLines" name="multipleLines" required>
+              <option value="" disabled selected>Select option</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No phone service">No phone service</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend><span class="legend-index">03</span> Household</legend>
+
+        <div class="toggle-row">
+          <label class="toggle-field">
+            <input type="checkbox" id="seniorCitizen" name="seniorCitizen">
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span class="toggle-label">Senior citizen</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" id="partner" name="partner">
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span class="toggle-label">Has partner</span>
+          </label>
+          <label class="toggle-field">
+            <input type="checkbox" id="dependents" name="dependents">
+            <span class="toggle-ui" aria-hidden="true"></span>
+            <span class="toggle-label">Has dependents</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="form-actions">
+        <button type="submit" class="predict-btn" id="predictBtn">
+          <span class="btn-label">Run prediction</span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="reset-btn" id="resetBtn">Clear form</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- RESULT PANEL -->
+  <section class="panel result-panel" aria-labelledby="resultHeading" aria-live="polite">
+    <div class="panel-head">
+      <h1 id="resultHeading">Risk score</h1>
+      <p class="panel-sub">Prediction output from the churn model.</p>
+    </div>
+
+    <!-- Empty state -->
+    <div class="result-state" id="emptyState">
+      <div class="empty-illustration" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="88" height="88">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2 6"/>
+          <path d="M60 30 L60 60 L80 74" fill="none" stroke="var(--text-faint)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="empty-title">No prediction yet</p>
+      <p class="empty-copy">Fill in the customer profile and run a prediction to see the churn probability here.</p>
+    </div>
+
+    <!-- Loading state -->
+    <div class="result-state" id="loadingState" hidden>
+      <div class="gauge-skeleton" aria-hidden="true"></div>
+      <p class="loading-title">Scoring customer…</p>
+      <p class="loading-copy">Sending profile to the model and waiting on a response.</p>
+    </div>
+
+    <!-- Error state -->
+    <div class="result-state" id="errorState" hidden>
+      <div class="error-illustration" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="88" height="88">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--risk-high)" stroke-width="1.5"/>
+          <line x1="60" y1="38" x2="60" y2="66" stroke="var(--risk-high)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="82" r="3" fill="var(--risk-high)"/>
+        </svg>
+      </div>
+      <p class="error-title">Prediction failed</p>
+      <p class="error-copy" id="errorMessage">The model couldn't be reached. Check the connection and try again.</p>
+      <button type="button" class="retry-btn" id="retryBtn">Try again</button>
+    </div>
+
+    <!-- Success state -->
+    <div class="result-state result-success" id="successState" hidden>
+      <div class="gauge-wrap">
+        <svg viewBox="0 0 240 140" class="gauge-svg" id="gaugeSvg" aria-hidden="true">
+          <path d="M 20 120 A 100 100 0 0 1 220 120" fill="none" stroke="var(--panel-line)" stroke-width="14" stroke-linecap="round"/>
+          <path d="M 20 120 A 100 100 0 0 1 220 120" fill="none" stroke="url(#gaugeGradient)" stroke-width="14" stroke-linecap="round"
+                id="gaugeArc" stroke-dasharray="314" stroke-dashoffset="314"/>
+          <defs>
+            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#3FD6C0"/>
+              <stop offset="50%" stop-color="#F5B942"/>
+              <stop offset="100%" stop-color="#F2495C"/>
+            </linearGradient>
+          </defs>
+          <line id="gaugeNeedle" x1="120" y1="120" x2="120" y2="35" stroke="var(--text)" stroke-width="3" stroke-linecap="round" transform="rotate(-90 120 120)"/>
+          <circle cx="120" cy="120" r="6" fill="var(--text)"/>
+        </svg>
+        <div class="gauge-readout">
+          <span class="gauge-value" id="probabilityValue">0%</span>
+          <span class="gauge-caption">Churn probability</span>
+        </div>
+      </div>
+
+      <div class="risk-badge" id="riskBadge">
+        <span class="risk-dot" aria-hidden="true"></span>
+        <span id="riskLabel">Low risk</span>
+      </div>
+
+      <dl class="result-meta">
+        <div class="meta-row">
+          <dt>Confidence</dt>
+          <dd id="confidenceValue">—</dd>
+        </div>
+        <div class="meta-row">
+          <dt>Model</dt>
+          <dd id="modelVersion">—</dd>
+        </div>
+      </dl>
+
+      <button type="button" class="retry-btn ghost" id="newPredictionBtn">Run another prediction</button>
+    </div>
+
+  </section>
+</main>
+
+<footer class="app-footer">
+  <p>Churn Radar sends form data to <code>POST /predict</code> — no scores are computed locally.</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
