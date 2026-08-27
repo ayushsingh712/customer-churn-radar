@@ -82,6 +82,8 @@ def predict():
         # Scale using the SAME scaler used during training
         input_scaled = scaler.transform(input_df)
 
+        print("INPUT TO MODEL: ",input_scaled)
+
         # ANN prediction
         probability = float(
             model.predict(
@@ -89,6 +91,7 @@ def predict():
                 verbose=0
             )[0][0]
         )
+        print("PREDICTED PROBABILITY:",probability)
 
         prediction = int(probability >= THRESHOLD)
 
