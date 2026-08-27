@@ -1,10 +1,17 @@
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+import os
+
+os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
+
+import tensorflow as tf
 import tensorflow as tf
 import joblib
 import pandas as pd
 import numpy as np
 from pathlib import Path
+
 
 app = Flask(__name__, static_folder="../frontend", static_url_path="")
 CORS(app)
@@ -85,12 +92,11 @@ def predict():
         print("INPUT TO MODEL: ",input_scaled)
 
         # ANN prediction
-        probability = float(
-            model.predict(
-                input_scaled,
-                verbose=0
-            )[0][0]
-        )
+       # ANN prediction
+        prediction_output = model(input_scaled, training=False)
+        probability = float(prediction_output.numpy().reshape(-1)[0])
+
+        print("PREDICTED PROBABILITY:", probability)
         print("PREDICTED PROBABILITY:",probability)
 
         prediction = int(probability >= THRESHOLD)
